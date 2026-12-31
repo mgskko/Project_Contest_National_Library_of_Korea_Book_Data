@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>볼록한 책</title>
+<meta name="claude:search" content="2022년에 나온 책 80,056종을 한 권씩 꽂은 3D 도서관 복도를 브라우저에서 걸어 보는 데이터 시각화. 장애인 대체자료로 만들어진 책만 노란색으로 책장에서 튀어나온다. 책을 검색해 내 책장을 확인하고, 분야별 비율과 아직 만들어지지 않은 책 목록을 볼 수 있다. Interactive 3D library, accessible books data story.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12212a);--ink:light-dark(#12242d,#edf3f4);--soft:light-dark(#4b616b,#a9bdc5);--line:light-dark(#cfd9dc,#34505d);--track:light-dark(#e6ecee,#223843);--y:#ffc60a;--yi:#12242d;--deep:#24434f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,72px) max(16px,calc((100vw - 1240px)/2),4vw)}
+h1,h2{line-height:1.12;margin:0;font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(38px,6vw,60px)}h2{font-size:clamp(27px,3.6vw,40px);max-width:22em}h3{font-size:20px;margin:0 0 8px}
+p{max-width:40em;margin:12px 0}
+button,select,input{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:6px;border:1.5px solid currentColor;background:none;padding:6px 14px}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}select option{color:#12242d;background:#fff}
+:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}
+.head{padding-block:clamp(20px,3vw,36px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 48px;align-items:end}
+.head p{margin:0;font-size:18px}
+#stage{position:relative;height:min(68vh,720px);min-height:430px;background:#dce6e8;color:#12242d;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#cap{position:absolute;left:max(16px,4vw);top:16px;background:#fff;color:#12242d;padding:10px 16px;border-radius:6px;max-width:min(400px,calc(100% - 32px));line-height:1.4;pointer-events:none}
+#cap b{display:block;font-size:18px}#cap.on{background:var(--y)}
+.bar{background:var(--deep);color:#fff;padding-block:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar button[aria-pressed=true]{background:var(--y);color:var(--yi);border-color:var(--y)}
+.bar label{display:flex;gap:10px;align-items:center;flex:1 1 260px}.bar input{flex:1;padding:0;accent-color:var(--y);border:0}
+.yellow{background:var(--y);color:var(--yi)}.yellow :focus-visible{outline-color:#12242d}
+.find{position:relative;max-width:640px;margin-top:20px}.find input{width:100%;background:#fff;min-height:54px;font-size:18px}
+#hits{list-style:none;margin:0;padding:0;background:#fff;border-radius:6px;margin-top:4px}
+#hits button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-top:1px solid #e3e3dc;font-weight:400}#hits button:hover{background:#fff3c4}#hits p{padding:10px 14px;margin:0}
+#shelf{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;border-bottom:14px solid var(--yi);min-height:270px}
+#shelf li{width:104px;height:236px;background:#e2ab00;padding:12px 10px;display:flex;flex-direction:column;border-radius:3px 3px 0 0;font-size:14px;line-height:1.35}
+#shelf li.on{background:#fff;height:262px;box-shadow:0 -6px 0 #fff,-7px 7px 0 -1px #12242d}
+#shelf b{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+#shelf span{margin-top:auto}#shelf button{border:0;padding:0;font-size:14px;text-align:left;text-decoration:underline;min-height:32px;font-weight:400}
+#tally{font-size:22px;font-weight:700;margin-top:20px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 64px;margin-top:28px;align-items:start}
+#fields{list-style:none;margin:0;padding:0}
+#fields button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:12px;align-items:center;width:100%;border:0;border-radius:4px;min-height:40px;padding:4px 8px;text-align:left;font-weight:400;line-height:1.25}
+#fields button:hover{background:var(--track)}#fields button[aria-pressed=true]{background:var(--track);font-weight:700}
+.t{display:block;height:14px;background:var(--track);border-radius:0 4px 4px 0}.t i{display:block;height:100%;background:light-dark(#24434f,#8fb4c2);border-radius:0 4px 4px 0}
+[aria-pressed=true] .t{background:var(--bg)}[aria-pressed=true] .t i{background:var(--y)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+#todo{list-style:none;margin:12px 0;padding:0}#todo li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}#todo small{display:block;font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.panel{position:sticky;top:16px}
+.deep{background:var(--deep);color:#fff}
+#years{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;height:300px;margin:0;padding:0;list-style:none}
+#years li{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.3}
+#years i{display:block;background:#8fb4c2;border-radius:4px 4px 0 0;margin:4px 0}#years li:first-child i{background:var(--y)}
+#forms{margin:0;display:grid;gap:18px}#forms dt{font-weight:600}#forms dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:12px;align-items:center}
+#forms .t{background:#1b343e}#forms i{background:#8fb4c2}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 48px;margin-top:20px;font-size:16px}
+a{color:inherit}.cols p{margin:0 0 10px}
+@media(max-width:820px){.head,.two{grid-template-columns:minmax(0,1fr)}.panel{position:static}#fields button{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.6em;font-size:15px;padding-inline:0}#shelf li{width:calc(33.3% - 4px)}#years{gap:4px}#years li{font-size:13px}}
+</style></head><body>
+<header class="band head"><h1>볼록한 책</h1>
+<p>2022년에 나온 책 80,056종을 이 복도에 모두 꽂았습니다. 그해 시각장애인 등을 위한 대체자료로도 만들어진 5,286종만 노랗게 튀어나와 있습니다. 100권 중 7권이 안 됩니다.</p></header>
+<main>
+<section id="stage" aria-label="3D 도서관 복도"><div id="cap" aria-live="polite"><b>서가를 준비하고 있습니다</b>책 80,056종의 정보를 불러옵니다.</div></section>
+<div class="band bar" id="ctl">
+<button id="back">뒤로</button><button id="fwd">앞으로</button><button id="walk" aria-pressed="false">자동으로 걷기</button>
+<button id="left">왼쪽 책장</button><button id="mid">정면</button><button id="right">오른쪽 책장</button>
+<button id="only" aria-pressed="false">볼록한 책만 남기기</button>
+<label>복도 위치<input id="pos" type="range" min="0" max="1000" value="0"></label>
+<button id="say" hidden>소리로 듣기</button></div>
+
+<section class="band yellow"><h2>내가 읽은 책은 볼록할까?</h2>
+<p>2022년에 나온 책을 찾아 꽂아 보세요. 하얗게 솟은 책이 그해 대체자료로도 만들어진 책입니다. 처음 꽂힌 책은 예시입니다.</p>
+<div class="find"><label for="q">책 제목이나 저자</label><input id="q" type="search" autocomplete="off" placeholder="예: 하얼빈"><ul id="hits"></ul></div>
+<ul id="shelf"></ul><p id="tally" aria-live="polite"></p><button id="clear">책장 비우기</button></section>
+
+<section class="band"><h2>한국문학은 열에 하나, 전기공학은 563종 중 0종</h2>
+<p>한 해 500종 이상 나온 분야만 비교했습니다. 문학과 심리학은 비교적 많이 만들어지지만, 공학과 행정학처럼 공부하고 일하는 데 필요한 분야는 드뭅니다. 전문서는 13,298종 중 163종(1.2%), 아동청소년 책은 8,326종 중 278종(3.3%)입니다.</p>
+<div class="two"><ul id="fields"></ul>
+<div class="panel"><h3 id="ft"></h3><p id="fd" style="margin-top:0"></p>
+<label for="aud">이용대상 </label><select id="aud"><option value="-1">전체</option><option value="0">일반</option><option value="1">전문</option><option value="2">아동청소년</option></select>
+<ul id="todo"></ul>
+<div class="row"><button id="more">다른 책 보기</button><button id="copy">전체 목록 복사</button><button id="go">3D 서가에서 보기</button></div><p id="msg" role="status"></p></div></div></section>
+
+<section class="band deep"><h2>그해 만든 대체자료 열에 일곱은 2021년 이전 책</h2>
+<div class="two"><div><h3>2022년에 만든 대체자료, 원본이 나온 해</h3><ul id="years"></ul><p>원본이 나온 해를 알 수 없거나 2022년보다 늦게 적힌 <span id="m6"></span>건은 뺐습니다.</p></div>
+<div><h3>어떤 형태로 만들었나</h3><dl id="forms"></dl><p>점자로 된 자료는 3.2%입니다. 대부분은 화면낭독기 등으로 읽는 전자자료입니다.</p></div></div></section>
+
+<section class="band"><h2>어떻게 셌나</h2><div class="cols">
+<div><h3>데이터</h3><p>국립중앙도서관 「대한민국 국가서지」 2022년분의 일반도서 88,183건과 장애인대체자료 20,852건을 썼습니다. 일반도서는 제어번호가 같은 행을 합쳐 80,056종으로 셌고, 종이책과 전자책은 따로 셉니다.</p></div>
+<div><h3>연결 방법</h3><p>원본이 2022년에 나온 대체자료 <span id="m1"></span>건을 ISBN으로 먼저 잇고, 나머지는 제목·권차·저자가 모두 맞을 때 이었습니다. ISBN으로 답을 아는 <span id="m2"></span>건에 두 번째 방법을 시험하니 정밀도 <span id="m3"></span>, 재현율 <span id="m4"></span>였습니다.</p></div>
+<div><h3>읽을 때 주의할 점</h3><p>노란색이 아니라고 해서 지금도 대체자료가 없다는 뜻은 아닙니다. 2023년 이후에 만든 자료는 이 데이터에 없습니다. 재출간된 책은 옛 판본의 대체자료가 있을 수 있어, 2022년에 만든 옛 판본 자료까지 이으면 <span id="m5"></span>입니다.</p><p>종이책만 보면 4.7%, 전자책은 15.9%입니다. 전자책 가운데는 화면낭독기로 바로 읽을 수 있는 책도 있지만 이 데이터로는 알 수 없습니다.</p></div>
+<div><h3>만든 방법</h3><p>Python(pandas)으로 가공하고 Three.js로 그렸습니다. 분석과 화면 코드를 쓰는 데 생성형 AI를 사용했습니다. 책의 색과 크기는 꾸밈이며 실제 표지나 두께가 아닙니다. 복도를 비스듬히 보면 튀어나온 책이 실제보다 많아 보이니, 비율은 왼쪽 위 숫자로 확인해 주세요.</p></div></div></section>
+</main>
+<script src="vendor/three.min.js" defer></script><script src="books.js" defer></script><script src="app.js" defer></script>
+</body></html>
