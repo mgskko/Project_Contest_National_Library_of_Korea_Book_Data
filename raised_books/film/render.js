@@ -10,8 +10,10 @@ const FPS = 30;
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
   await p.waitForFunction(() => window.hall, null, { timeout: 60000 });
   await p.addStyleTag({ path: path.join(__dirname, 'film.css') });
+  // 점으로 글자를 채우기 전에 글꼴이 먼저 있어야 한다
+  await p.evaluate(() => Promise.all([600, 700].map(w => document.fonts.load(w + ' 40px "IBM Plex Sans KR"', '볼록한책0123456789%,.'))).then(() => document.fonts.ready));
+  await p.addScriptTag({ path: path.join(__dirname, 'data.js') });
   await p.addScriptTag({ path: path.join(__dirname, 'film.js') });
-  await p.evaluate(() => document.fonts.load('700 40px "IBM Plex Sans KR"', '볼록한책').then(() => document.fonts.ready));
   await p.waitForTimeout(500);
   for (let f = +from; f < +to; f += +step) {
     await p.evaluate(t => window.film(t), f / FPS);
