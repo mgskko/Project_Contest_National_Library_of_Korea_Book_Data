@@ -1,0 +1,7 @@
+{
+  "name": "raised-books-film",
+  "private": true,
+  "scripts": { "bundle": "esbuild src/main.js --bundle --format=iife --outfile=dist/film.bundle.js --loader:.svg=text --loader:.woff=binary --log-level=warning" },
+  "dependencies": { "@ibm/plex-sans-kr": "1.1.0", "opentype.js": "2.0.2", "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

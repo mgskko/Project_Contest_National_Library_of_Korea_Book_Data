@@ -1,23 +1,20 @@
-// 볼록한 책 영상 렌더러. 사용법: node render.js <출력폴더> <시작프레임> <끝프레임> [간격]
-// 필요: playwright(Chromium). 프레임을 만든 뒤 build.sh가 ffmpeg으로 합친다.
-const { chromium } = require('playwright'), path = require('path');
-const [out, from, to, step = 1] = process.argv.slice(2);
-const FPS = 30;
+// 프레임을 이미지로 저장한다. 사용법: node render.js <출력폴더> <프레임 또는 시작-끝> ...
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+const [out, ...jobs] = process.argv.slice(2), FPS = 30;
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, colorScheme: 'light' });
-  p.on('pageerror', e => { console.error(e.message); process.exitCode = 1; });
-  await p.goto('file://' + path.resolve(__dirname, '../index.html'));
-  await p.waitForFunction(() => window.hall, null, { timeout: 60000 });
-  await p.addStyleTag({ path: path.join(__dirname, 'film.css') });
-  // 점으로 글자를 채우기 전에 글꼴이 먼저 있어야 한다
-  await p.evaluate(() => Promise.all([600, 700].map(w => document.fonts.load(w + ' 40px "IBM Plex Sans KR"', '볼록한책0123456789%,.'))).then(() => document.fonts.ready));
-  await p.addScriptTag({ path: path.join(__dirname, 'data.js') });
-  await p.addScriptTag({ path: path.join(__dirname, 'film.js') });
-  await p.waitForTimeout(500);
-  for (let f = +from; f < +to; f += +step) {
-    await p.evaluate(t => window.film(t), f / FPS);
-    await p.screenshot({ path: `${out}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93 });
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  const bad = m => { console.error(m); process.exitCode = 1; };
+  p.on('pageerror', e => bad(e.stack)); p.on('console', m => { if (m.type() === 'error') bad(m.text()); });
+  await p.goto('file://' + path.join(__dirname, 'film.html'));
+  await p.waitForFunction(() => window.film, null, { timeout: 60000 });
+  for (const j of jobs) {
+    const [a, z = +a + 1] = j.split('-').map(Number);
+    for (let f = a; f < z; f++) {
+      const file = `${out}/${String(f).padStart(5, '0')}.jpg`; if (fs.existsSync(file)) continue; // 끊겨도 이어서 그린다
+      const t0 = Date.now(); await p.evaluate(t => window.film(t), f / FPS);
+      await p.screenshot({ path: file, type: 'jpeg', quality: 93 }); if (process.env.TIME) console.log(f, Date.now() - t0);
+    }
   }
   await b.close();
 })();
