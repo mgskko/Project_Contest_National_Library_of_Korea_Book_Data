@@ -171,7 +171,7 @@ export function titleScene() {
     list.forEach(([x, y, i], j) => { const q = back(seg(t, 2.1 + i * .09, .4)); place(dots, j, x, y, 0, q > 0 ? 1 : 0, q > 0 ? 1 : 0, Math.max(.001, q)); }); dots.instanceMatrix.needsUpdate = true;
     const a = lerp(-.35, .5, seg(t, 0, 9)); s.sun.position.set(-26 * Math.cos(a), 13 + 8 * Math.sin(a), 8 + t * .5); // 해가 천천히 돌며 그림자가 움직인다
     shoot(s.cam, t, [[0, -13, -7, 9, -7, 1, 0, 46], [2.1, -8, -8, 15, -2, 1, 0, 44, 'l'], [3.8, 0, -4.5, 27, 0, -.6, 0, 40], [12, 0, -2.5, 25.8, 0, -.6, 0, 40, 'l']]);
-    return cap(t, 4.2, 13, 'left:0;right:0;top:780px;text-align:center;color:#12242d;font-size:58px', '모두가 같은 해에 같은 책을 읽을 수 있도록') + `<div class="a credit" style="opacity:${seg(t, 5.6, .6)}">데이터: 국립중앙도서관 「대한민국 국가서지」 2022년 일반도서, 장애인대체자료 (2023년 이후 제작분은 없음)<br>지도: Victor Cazanave, svg-maps (CC BY 4.0), 독도 추가. 분석, 화면, 음악 제작에 생성형 AI를 사용했습니다</div><div class="s" style="background:#000;opacity:${seg(t, 11.1, .8)}"></div>`;
+    return cap(t, 4.2, 13, 'left:0;right:0;top:780px;text-align:center;color:#12242d;font-size:58px', '모두가 같은 해에 같은 책을 읽을 수 있도록') + `<div class="a credit" style="opacity:${seg(t, 5.6, .6)}">데이터: 국립중앙도서관 「대한민국 국가서지」 2022년 일반도서, 장애인대체자료 (2023년 이후 제작분은 없음)<br>지도: Victor Cazanave, svg-maps (CC BY 4.0), 독도 추가. 분석, 화면, 음악 제작에 생성형 AI를 사용했습니다. 내레이션은 AI 음성(Supertonic 3)입니다</div><div class="s" style="background:#000;opacity:${seg(t, 11.1, .8)}"></div>`;
   };
   return s;
 }

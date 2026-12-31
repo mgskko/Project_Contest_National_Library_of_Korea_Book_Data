@@ -1,6 +1,6 @@
 # 영상판 「볼록한 책」
 
-`raised_books.mp4` (1920×1080, 30fps, 90초). 전체를 three.js 3D로 만들었습니다. 화면 글자와 음악이 있고 내레이션은 없습니다.
+`raised_books.mp4` (1920×1080, 30fps, 90초). 전체를 three.js 3D로 만들었습니다. 한국어 내레이션과 음악이 있고, 켜고 끌 수 있는 자막이 들어 있습니다(`narration.srt`와 같음).
 
 | 시작 | 장면 | 지표 |
 |---|---|---|
@@ -27,9 +27,11 @@
 `bash raised_books/film/build.sh` (Node와 Playwright, Python과 numpy, ffmpeg 필요)
 
 - `data.py` → `data.json`: 지표 / `src/`: 장면 / `render.js`: 프레임 저장 / `music.py`: 음악 합성
+- `narration.py` → `narration.flac`, `narration.srt`: 대본을 음성으로 만듦. 대본이나 목소리를 바꿀 때만 다시 돌리면 됩니다(모델 받는 곳은 파일 첫머리)
 
 ## 사용한 것
 
 - 지도: [@svg-maps/south-korea](https://github.com/VictorCazanave/svg-maps), Victor Cazanave, CC BY 4.0
 - 글꼴: IBM Plex Sans KR (OFL 1.1), three.js, opentype.js (MIT)
+- 내레이션: [Supertonic 3](https://github.com/supertone-inc/supertonic) AI 음성. 모델은 Open RAIL-M 라이선스로 알려져 있으며, AI 음성임을 밝히는 조건이 있어 영상 끝에 적었습니다
 - 연출 참고: [threejs-skills](https://github.com/CloudAI-X/threejs-skills), [animation-principles](https://github.com/dylantarre/animation-principles)
