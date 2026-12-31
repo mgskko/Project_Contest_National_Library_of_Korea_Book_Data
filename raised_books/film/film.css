@@ -1,0 +1,19 @@
+body{overflow:hidden!important}
+body>*:not(main):not(#film),main>*:not(#stage),#cap{display:none!important}
+#stage{position:fixed!important;inset:0;width:1920px;height:1080px!important;min-height:0;z-index:1}
+#film{position:fixed;inset:0;z-index:2;font-family:"IBM Plex Sans KR",sans-serif;color:#fff;word-break:keep-all}
+#film>*{position:absolute}
+#line{left:120px;bottom:96px;background:#24434f;padding:22px 36px 26px;font-size:52px;font-weight:700;line-height:1.3;border-radius:8px;max-width:1500px}
+#num{left:120px;top:110px;background:#ffc60a;color:#12242d;padding:26px 44px 34px;border-radius:8px}
+#num b{display:block;font-size:150px;line-height:1.1;letter-spacing:-.03em}#num span{font-size:44px;font-weight:600}
+#card{inset:0;background:#ffc60a;color:#12242d;padding:110px 120px}
+#card h2{font-size:76px;max-width:none;margin:0 0 70px}
+.books{display:flex;gap:26px;align-items:flex-end;height:680px;border-bottom:26px solid #12242d}
+.books div{flex:1;height:540px;background:#e2ab00;border-radius:8px 8px 0 0;padding:30px 26px;font-size:32px;line-height:1.35;display:flex;flex-direction:column}
+.books b{font-size:42px;line-height:1.25}.books span{margin-top:auto}.books .on{background:#fff}
+.rates{display:grid;gap:84px}.rates div{display:grid;grid-template-columns:430px 1fr 250px;gap:36px;align-items:center;font-size:48px;font-weight:600}
+.rates i{display:block;height:84px;border-radius:0 8px 8px 0;background:#12242d}.rates b{font-size:68px;text-align:right}
+.rates u{display:block;background:#e2ab00;border-radius:0 8px 8px 0;text-decoration:none}
+#end{inset:0;background:#12242dcc}
+#end h1{position:absolute;left:120px;top:250px;font-size:190px}#end p{position:absolute;left:126px;top:500px;font-size:52px;max-width:none;margin:0;line-height:1.45;font-weight:600}
+#end small{position:absolute;left:126px;bottom:96px;font-size:30px;line-height:1.6}

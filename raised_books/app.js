@@ -36,13 +36,13 @@ function buildHall() {
   const size = i => [.02 + rnd(i) * .008, .21 + rnd(i + .5) * .075];
 
   const mat = new THREE.ShaderMaterial({
-    uniforms: { hide: { value: 0 }, air: { value: air } },
-    vertexShader: `attribute vec3 at; attribute vec2 sz; attribute vec3 tint; attribute float on; uniform float hide;
+    uniforms: { hide: { value: 0 }, front: { value: 1e4 }, focus: { value: new THREE.Vector3(0, 1e6, 0) }, air: { value: air } },
+    vertexShader: `attribute vec3 at; attribute vec2 sz; attribute vec3 tint; attribute float on; attribute float idx; uniform float hide; uniform float front; uniform vec3 focus; uniform vec3 air;
       varying vec3 c; varying float d;
-      void main(){ float s=sign(at.x); vec3 p=position; float deep=${D.toFixed(2)}*(on>.5?1.:1.-hide);
-        vec3 q=vec3(at.x - s*(p.x+.5)*deep - s*on*${PUSH.toFixed(2)}, at.y+(p.y+.5)*sz.y*(on>.5?1.:step(hide,.98)), at.z+p.z*sz.x);
+      void main(){ float s=sign(at.x); vec3 p=position; float up=on*smoothstep(0.,1.5,front+at.z); float deep=${D.toFixed(2)}*(on>.5?1.:1.-hide);
+        vec3 q=vec3(at.x - s*(p.x+.5)*deep - s*up*${PUSH.toFixed(2)}, at.y+(p.y+.5)*sz.y*(on>.5?1.:step(hide,.98)), at.z+p.z*sz.x);
         float l = abs(normal.x)>.5 ? 1. : normal.y>.5 ? .95 : on>.5 ? .84 : .62;
-        c=tint*l; vec4 m=modelViewMatrix*vec4(q,1.); d=-m.z; gl_Position=projectionMatrix*m; }`,
+        c=mix(vec3(.26,.41,.47),tint,on>.5?up:1.)*l; if(idx<focus.x||idx>=focus.y) c=mix(c,air,focus.z); vec4 m=modelViewMatrix*vec4(q,1.); d=-m.z; gl_Position=projectionMatrix*m; }`,
     fragmentShader: `uniform vec3 air; varying vec3 c; varying float d;
       void main(){ gl_FragColor=vec4(mix(c,air,smoothstep(9.,48.,d)),1.); }`,
     side: THREE.DoubleSide
@@ -52,15 +52,16 @@ function buildHall() {
   const gold = ['#ffc60a', '#ffcf33', '#f7bb00'].map(h => new THREE.Color(h));
   const step = 2 * R * BAY * 6; // 책장 6칸씩 묶어 안 보이는 묶음은 그리지 않는다
   for (let a = 0; a < N; a += step) {
-    const n = Math.min(step, N - a), at = new Float32Array(n * 3), sz = new Float32Array(n * 2), ti = new Float32Array(n * 3), on = new Float32Array(n);
+    const n = Math.min(step, N - a), at = new Float32Array(n * 3), sz = new Float32Array(n * 2), ti = new Float32Array(n * 3), on = new Float32Array(n), id = new Float32Array(n);
     for (let j = 0; j < n; j++) {
       const i = a + j, p = place(i), s = size(i), up = B[i][K] > 0, t = up ? gold[i % 3] : flat[Math.floor(rnd(i + .2) * 5)];
-      at.set([p.s * X, Y0 + p.r * RH, p.z], j * 3); sz.set(s, j * 2); ti.set([t.r, t.g, t.b], j * 3); on[j] = up ? 1 : 0;
+      at.set([p.s * X, Y0 + p.r * RH, p.z], j * 3); sz.set(s, j * 2); ti.set([t.r, t.g, t.b], j * 3); on[j] = up ? 1 : 0; id[j] = i;
     }
     const g = new THREE.InstancedBufferGeometry();
     g.index = box.index; g.attributes.position = box.attributes.position; g.attributes.normal = box.attributes.normal;
     g.setAttribute('at', new THREE.InstancedBufferAttribute(at, 3)); g.setAttribute('sz', new THREE.InstancedBufferAttribute(sz, 2));
     g.setAttribute('tint', new THREE.InstancedBufferAttribute(ti, 3)); g.setAttribute('on', new THREE.InstancedBufferAttribute(on, 1));
+    g.setAttribute('idx', new THREE.InstancedBufferAttribute(id, 1));
     g.instanceCount = n;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2.5, place(a).z - 3 * BW), 5);
     scene.add(new THREE.Mesh(g, mat));
@@ -88,6 +89,7 @@ function buildHall() {
   lane.rotation.x = -Math.PI / 2; lane.position.set(0, .004, -LEN / 2); scene.add(lane);
   for (let b = 0; b <= bays; b += 4) add(2 * X + .3, .12, .1, 0, top + .5, -b * BW, lam('#f4f8f8'));
 
+  const signs = new THREE.Group(); scene.add(signs);
   // 분야 표지판: 1,100종이 넘는 분야만 건다 (나머지는 왼쪽 위 안내에 나온다)
   M.fields.forEach(([, n, k], f) => {
     if (n < 1100) return;
@@ -97,11 +99,11 @@ function buildHall() {
     let px = 74; do g.font = `700 ${px}px ${font}`; while (g.measureText(name).width > 590 && (px -= 4) > 24);
     g.fillText(name, 26, 92); g.font = `400 44px ${font}`; g.fillText(`${num(n)}종 중 ${num(k)}종`, 26, 160);
     const m = new THREE.Mesh(new THREE.PlaneBufferGeometry(1.28, .4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
-    m.position.set(f % 2 ? 1.1 : -1.1, 3.15, place(start[f]).z); scene.add(m);
+    m.position.set(f % 2 ? 1.1 : -1.1, 3.15, place(start[f]).z); signs.add(m);
   });
 
   const mark = add(1, 1, 1, 0, -9, 0, new THREE.MeshBasicMaterial({ color: '#e8402a' }));
-  let z = -3, yaw = -.3, pitch = .04, tz = null, tyaw = null, thide = 0, moving = 0, turning = 0, auto = false, seen = true, picked = -1, dirty = true, last = 0, over = null;
+  let z = -3, yaw = -.3, pitch = .04, tz = null, tyaw = null, thide = 0, moving = 0, turning = 0, auto = false, film = false, seen = true, picked = -1, dirty = true, last = 0, over = null;
   const far = -(LEN - 1.5), near = -1.6;
   const clampZ = v => Math.max(far, Math.min(near, v));
 
@@ -137,7 +139,7 @@ function buildHall() {
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!seen) return;
+    if (!seen || film) return;
     const speed = moving ? moving * 5 : auto ? 1.3 : 0;
     if (speed) { z = clampZ(z - speed * dt); tz = null; dirty = true; if (auto && z === far) setAuto(false); }
     if (turning) { yaw -= turning * 1.4 * dt; tyaw = null; dirty = true; }
@@ -182,9 +184,19 @@ function buildHall() {
   $('only').onclick = e => { thide = thide ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', !!thide); show(-1); };
   $('pos').oninput = e => { setAuto(false); show(-1); tz = near - e.target.value / 1000 * (near - far); };
   requestAnimationFrame(t => { last = t; frame(t); });
-  return { field(f) { setAuto(false); show(-1); tz = clampZ(place(start[f]).z - .6); tyaw = -Math.PI / 2; stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); } };
+  // 영상 촬영용(film/render.js): 시점과 책 상태를 직접 정해 한 장면을 그린다
+  const shoot = o => {
+    film = true; const u = mat.uniforms;
+    u.hide.value = o.hide || 0; u.front.value = o.front ?? 1e4;
+    if (o.field == null) u.focus.value.set(0, 1e6, 0); else u.focus.value.set(start[o.field], start[o.field] + M.fields[o.field][1], o.dim);
+    signs.visible = !!o.signs; mark.position.y = -9;
+    cam.position.set(0, o.y ?? 1.75, o.z); cam.rotation.set(o.pitch || 0, o.yaw || 0, 0, 'YXZ'); cam.fov = o.fov || 55; cam.updateProjectionMatrix();
+    renderer.render(scene, cam);
+  };
+  const middle = f => place(start[f] + (M.fields[f][1] >> 1)).z;
+  return { shoot, middle, length: LEN, field(f) { setAuto(false); show(-1); tz = clampZ(place(start[f]).z - .6); tyaw = -Math.PI / 2; stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); } };
 }
-try { hall = buildHall(); } catch (err) {
+try { hall = window.hall = buildHall(); } catch (err) {
   console.error(err);
   $('cap').replaceChildren(el('b', '이 기기에서는 3D 서가를 그릴 수 없습니다'), document.createTextNode('아래 검색과 분야별 목록은 그대로 쓸 수 있습니다.'));
   $('ctl').hidden = $('go').hidden = true; $('ctl').style.display = 'none';

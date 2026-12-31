@@ -48,4 +48,5 @@ Python(pandas) 정제와 매칭, Three.js(WebGL) 인스턴싱으로 책 8만 권
 - `build_data.py`: 원본 xlsx 두 개로 `books.js`를 다시 만듭니다. `python raised_books/build_data.py`
 - `books.js`: 화면용 데이터
 - `index.html`, `app.js`: 화면
+- `film/`: 82초 영상판과 제작 코드
 - `vendor/three.min.js`: Three.js r128 (MIT)
